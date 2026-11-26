@@ -1,0 +1,11 @@
+# fichiers objets intermédiaires
+*.o
+
+# fichiers temporaires d'éditeurs
+*~
+*.swp
+.vscode/
+
+# fichiers de débogage
+core
+*.dSYM/
