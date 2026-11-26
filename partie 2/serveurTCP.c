@@ -51,7 +51,7 @@ void traiter_client(int fd){
             break;
         buf[n] = 0;
         arg[0] = 0;
-        sscanf(buf, "%d %199s", &choix, arg);
+        sscanf(buf, "%d %199[^\n]", &choix, arg);
         if (choix == 0)
             break;
 

@@ -14,7 +14,7 @@ int main(int argc, char *argv[]){
     struct sockaddr_in servaddr;
     struct hostent *hp;
     char buf[TAILLE], menu[TAILLE], rep[TAILLE], user[50], pass[50], arg[200];
-    int sockfd, n, choix;
+    int sockfd, n, choix, c;
 
     if (argc != 3) {
         printf("Usage: %s <machine> <port>\n", argv[0]);
@@ -70,12 +70,24 @@ int main(int argc, char *argv[]){
     do {
         printf("\n%s", menu);
         printf("Choix : ");
-        scanf("%d", &choix);
+        n = scanf("%d", &choix);
+        if (n == EOF)
+            break;
+        if (n == 0) {
+            while ((c = getchar()) != '\n' && c != EOF)
+                ;
+            choix = -1;
+        }
+
+        if (choix < 0 || choix > 4) {
+            printf("Choix invalide : entrez un nombre entre 0 et 4\n");
+            continue;
+        }
 
         arg[0] = 0;
         if (choix == 2 || choix == 3) {
             printf("Nom : ");
-            scanf("%199s", arg);
+            scanf(" %199[^\n]", arg);
         }
         sprintf(buf, "%d %s", choix, arg);
         write(sockfd, buf, strlen(buf) + 1);
