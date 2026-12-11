@@ -27,6 +27,7 @@ void traiter_client(int fd){
     int choix, n, f;
     time_t debut = time(NULL);
     time_t maintenant;
+    struct tm *t;
     DIR *d;
     struct dirent *e;
 
@@ -50,6 +51,7 @@ void traiter_client(int fd){
         if (n <= 0)
             break;
         buf[n] = 0;
+        choix = -1;
         arg[0] = 0;
         sscanf(buf, "%d %199[^\n]", &choix, arg);
         if (choix == 0)
@@ -58,7 +60,9 @@ void traiter_client(int fd){
         rep[0] = 0;
         if (choix == 1) {
             maintenant = time(NULL);
-            strftime(rep, TAILLE, "%d/%m/%Y %H:%M:%S", localtime(&maintenant));
+            t = localtime(&maintenant);
+            sprintf(rep, "%02d/%02d/%04d %02d:%02d:%02d", t->tm_mday, t->tm_mon + 1,
+                    t->tm_year + 1900, t->tm_hour, t->tm_min, t->tm_sec);
         } else if (choix == 2) {
             d = opendir(arg);
             if (d == NULL)
