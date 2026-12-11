@@ -9,12 +9,12 @@
 #include <netdb.h>
 
 #define TAILLE 2048
-#define MAXCHOIX 4
+#define MAXCHOIX 1
 
 int main(int argc, char *argv[]){
     struct sockaddr_in servaddr;
     struct hostent *hp;
-    char buf[TAILLE], menu[TAILLE], rep[TAILLE], user[50], pass[50], arg[200];
+    char buf[TAILLE], menu[TAILLE], rep[TAILLE], user[50], pass[50];
     int sockfd, n, choix;
 
     if (argc != 3) {
@@ -84,12 +84,7 @@ int main(int argc, char *argv[]){
             continue;
         }
 
-        arg[0] = 0;
-        if (choix == 2 || choix == 3) {
-            printf("Nom : ");
-            scanf(" %199[^\n]", arg);
-        }
-        sprintf(buf, "%d %s", choix, arg);
+        sprintf(buf, "%d", choix);
         write(sockfd, buf, strlen(buf) + 1);
 
         if (choix != 0) {

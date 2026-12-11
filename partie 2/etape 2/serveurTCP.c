@@ -8,28 +8,20 @@
 #include <unistd.h>
 #include <signal.h>
 #include <time.h>
-#include <dirent.h>
-#include <fcntl.h>
 
 #define TAILLE 2048
 #define USER "admin"
 #define PASS "1234"
 
 #define MENU "1. Date et heure du serveur\n" \
-             "2. Liste des fichiers d'un repertoire\n" \
-             "3. Contenu d'un fichier\n" \
-             "4. Duree de la connexion\n" \
              "0. Fin\n"
 
 /* Dialogue avec un client (exécuté par le processus fils) */
 void traiter_client(int fd){
-    char buf[TAILLE], rep[TAILLE], user[50], pass[50], arg[200];
-    int choix, n, f;
-    time_t debut = time(NULL);
+    char buf[TAILLE], rep[TAILLE], user[50], pass[50];
+    int choix, n;
     time_t maintenant;
     struct tm *t;
-    DIR *d;
-    struct dirent *e;
 
     /* authentification : le client envoie "nom motdepasse" */
     n = read(fd, buf, TAILLE - 1);
@@ -45,15 +37,14 @@ void traiter_client(int fd){
     /* en cas de succès, la réponse est la liste des services */
     write(fd, MENU, strlen(MENU) + 1);
 
-    /* boucle : une demande "choix argument" -> un résultat */
+    /* boucle : une demande "choix" -> un résultat */
     while (1) {
         n = read(fd, buf, TAILLE - 1);
         if (n <= 0)
             break;
         buf[n] = 0;
         choix = -1;
-        arg[0] = 0;
-        sscanf(buf, "%d %199[^\n]", &choix, arg);
+        sscanf(buf, "%d", &choix);
         if (choix == 0)
             break;
 
@@ -63,30 +54,6 @@ void traiter_client(int fd){
             t = localtime(&maintenant);
             sprintf(rep, "%02d/%02d/%04d %02d:%02d:%02d", t->tm_mday, t->tm_mon + 1,
                     t->tm_year + 1900, t->tm_hour, t->tm_min, t->tm_sec);
-        } else if (choix == 2) {
-            d = opendir(arg);
-            if (d == NULL)
-                strcpy(rep, "Repertoire introuvable");
-            else {
-                while ((e = readdir(d)) != NULL && strlen(rep) + strlen(e->d_name) + 2 < TAILLE) {
-                    strcat(rep, e->d_name);
-                    strcat(rep, "\n");
-                }
-                closedir(d);
-            }
-        } else if (choix == 3) {
-            f = open(arg, O_RDONLY);
-            if (f == -1)
-                strcpy(rep, "Fichier introuvable");
-            else {
-                n = read(f, rep, TAILLE - 1);
-                if (n < 0)
-                    n = 0;
-                rep[n] = 0;
-                close(f);
-            }
-        } else if (choix == 4) {
-            sprintf(rep, "Duree de connexion : %ld secondes", (long)(time(NULL) - debut));
         } else {
             strcpy(rep, "Choix invalide");
         }
