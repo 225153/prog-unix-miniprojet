@@ -15,4 +15,21 @@ serveurTCP: serveurTCP.c
 clean:
 	rm -f clientTCP serveurTCP *.o
 
-.PHONY: all clean
+PORT = 5000
+
+# serveur seul (un terminal) : make run-serveur
+run-serveur: serveurTCP
+	./serveurTCP $(PORT)
+
+# client graphique seul (un autre terminal) : make run-client
+run-client: clientTCP
+	./clientTCP
+
+# serveur en arrière-plan, puis client graphique, puis arrêt du serveur
+run: all
+	./serveurTCP $(PORT) & \
+	sleep 1; \
+	./clientTCP; \
+	kill $$!
+
+.PHONY: all clean run run-serveur run-client
